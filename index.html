@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VARILEO©</title>
+<style>
+/* Modal Background */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(15px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+opacity: 1;
+pointer-events: all;
+}
+
+/* Modal Content */
+.modal-content {
+background: linear-gradient(135deg, rgba(20, 20, 20, 0.95) 0%, rgba(10, 10, 10, 0.95) 100%);
+border: 2px solid rgba(255, 255, 255, 0.2);
+border-radius: 24px;
+padding: 32px;
+max-width: 500px;
+width: 90%;
+box-shadow: 0 0 50px rgba(255, 255, 255, 0.2);
+transform: scale(0.8);
+transition: transform 0.3s ease;
+position: relative;
+}
+
+.modal-overlay.active .modal-content {
+transform: scale(1);
+}
+
+/* Close Button */
+.modal-close {
+position: absolute;
+top: 16px;
+right: 16px;
+background: rgba(255, 255, 255, 0.1);
+border: 1px solid rgba(255, 255, 255, 0.2);
+color: white;
+width: 36px;
+height: 36px;
+border-radius: 50%;
+font-size: 20px;
+cursor: pointer;
+transition: all 0.3s ease;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.modal-close:hover {
+background: rgba(255, 255, 255, 0.2);
+transform: rotate(90deg);
+}
+
+/* Modal Header */
+.modal-header {
+text-align: center;
+margin-bottom: 24px;
+}
+
+.modal-title {
+font-size: 28px;
+font-weight: 900;
+color: white;
+margin-bottom: 12px;
+font-family: 'Orbitron', sans-serif;
+text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+.modal-subtitle {
+font-size: 16px;
+color: #aaa;
+font-weight: 600;
+}
+
+/* Question */
+.modal-question {
+background: rgba(255, 255, 255, 0.05);
+border: 1px solid rgba(255, 255, 255, 0.1);
+border-radius: 16px;
+padding: 20px;
+margin-bottom: 24px;
+}
+
+.question-text {
+font-size: 18px;
+font-weight: 700;
+color: white;
+margin-bottom: 16px;
+text-align: center;
+}
+
+/* Options */
+.modal-options {
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+
+.option-btn {
+background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
+border: 2px solid rgba(255, 255, 255, 0.2);
+color: white;
+padding: 16px;
+border-radius: 12px;
+font-size: 16px;
+font-weight: 700;
+cursor: pointer;
+transition: all 0.3s ease;
+text-align: left;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.option-btn:hover {
+background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 100%);
+border-color: rgba(255, 255, 255, 0.5);
+transform: translateX(8px);
+}
+
+.option-emoji {
+font-size: 24px;
+}
+
+/* Action Buttons */
+.modal-actions {
+display: flex;
+gap: 12px;
+margin-top: 20px;
+}
+
+.modal-btn {
+flex: 1;
+padding: 14px;
+border-radius: 12px;
+font-size: 16px;
+font-weight: 800;
+cursor: pointer;
+transition: all 0.3s ease;
+border: 2px solid rgba(255, 255, 255, 0.3);
+font-family: 'Orbitron', sans-serif;
+letter-spacing: 1px;
+}
+
+.modal-btn-primary {
+background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 100%);
+color: white;
+}
+
+.modal-btn-primary:hover {
+background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.15) 100%);
+border-color: rgba(255, 255, 255, 0.6);
+transform: scale(1.05);
+}
+
+.modal-btn-secondary {
+background: rgba(255, 255, 255, 0.05);
+color: #aaa;
+border-color: rgba(255, 255, 255, 0.15);
+}
+
+.modal-btn-secondary:hover {
+background: rgba(255, 255, 255, 0.1);
+color: white;
+}
+
+/* Result Message */
+.result-message {
+text-align: center;
+padding: 20px;
+display: none;
+}
+
+.result-message.active {
+display: block;
+}
+
+.result-icon {
+font-size: 64px;
+margin-bottom: 16px;
+}
+
+.result-text {
+font-size: 18px;
+font-weight: 700;
+color: white;
+margin-bottom: 8px;
+}
+
+.result-subtext {
+font-size: 14px;
+color: #aaa;
+margin-bottom: 20px;
+}
+
+/* Animation */
+@keyframes slideIn {
+from {
+opacity: 0;
+transform: translateY(20px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+.modal-question, .modal-actions {
+animation: slideIn 0.4s ease;
+}
+</style>
+</head>
+<body style="background: #000; color: white; font-family: 'Rajdhani', sans-serif; padding: 40px;">
+
+<!-- Modal Quiz -->
+<div class="modal-overlay" id="quizModal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="modal-title">⚡ UNE DERNIÈRE QUESTION</div>
+      <div class="modal-subtitle">Aidez-nous à mieux vous connaître</div>
+    </div>
+
+    <!-- Question Content -->
+    <div id="questionContent">
+      <div class="modal-question">
+        <div class="question-text">
+          💰 Quel est ton objectif financier pour transformer ta vie ?
+        </div>
+        <div class="modal-options">
+          <button class="option-btn" onclick="selectAnswer(event, 'epargne')">
+            <span class="option-emoji">🏦</span>
+            <span>Épargner intelligemment chaque mois</span>
+          </button>
+          <button class="option-btn" onclick="selectAnswer(event, 'investir')">
+            <span class="option-emoji">📈</span>
+            <span>Investir pour faire fructifier mon argent</span>
+          </button>
+          <button class="option-btn" onclick="selectAnswer(event, 'gestion')">
+            <span class="option-emoji">📝</span>
+            <span>Mieux gérer mon budget et mes dépenses</span>
+          </button>
+          <button class="option-btn" onclick="selectAnswer(event, 'retraite')">
+            <span class="option-emoji">🏖️</span>
+            <span>Préparer ma liberté financière et ma retraite</span>
+          </button>
+          <button class="option-btn" onclick="selectAnswer(event, 'richesse')">
+            <span class="option-emoji">🚀</span>
+            <span>Tout optimiser pour créer de la richesse durable</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-secondary" onclick="skipQuiz()">
+          Passer
+        </button>
+        <button class="modal-btn modal-btn-primary" onclick="continueToCheckout()" id="continueBtn" style="opacity: 0.5; pointer-events: none;">
+          Continuer 🎯
+        </button>
+      </div>
+    </div>
+
+    <!-- Result Message -->
+    <div class="result-message" id="resultMessage">
+      <div class="result-icon">✅</div>
+      <div class="result-text">Parfait ! FORGE Membership est fait pour vous ! 🔥</div>
+      <div class="result-subtext">Redirection dans 2 secondes...</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let selectedAnswer = null;
+const checkoutUrl = 'https://varileo.gumroad.com/l/shop/Membership30';
+
+function openModal() {
+  document.getElementById('quizModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('quizModal').classList.remove('active');
+  document.body.style.overflow = '';
+  resetModal();
+}
+
+function selectAnswer(event, answer) {
+  selectedAnswer = answer;
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.style.background = 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%)';
+    btn.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+  });
+  event.currentTarget.style.background = 'linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.15) 100%)';
+  event.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.6)';
+  const continueBtn = document.getElementById('continueBtn');
+  continueBtn.style.opacity = '1';
+  continueBtn.style.pointerEvents = 'all';
+}
+
+function continueToCheckout() {
+  if (!selectedAnswer) return;
+  document.getElementById('questionContent').style.display = 'none';
+  document.getElementById('resultMessage').classList.add('active');
+  console.log('Objectif sélectionné:', selectedAnswer);
+  setTimeout(() => {
+    window.location.href = checkoutUrl;
+  }, 2000);
+}
+
+function skipQuiz() {
+  window.location.href = checkoutUrl;
+}
+
+function resetModal() {
+  selectedAnswer = null;
+  document.getElementById('questionContent').style.display = 'block';
+  document.getElementById('resultMessage').classList.remove('active');
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.style.background = 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%)';
+    btn.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+  });
+  const continueBtn = document.getElementById('continueBtn');
+  continueBtn.style.opacity = '0.5';
+  continueBtn.style.pointerEvents = 'none';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+document.getElementById('quizModal').addEventListener('click', (e) => {
+  if (e.target.id === 'quizModal') closeModal();
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+    openModal();
+});
+</script>
+
+</body>
+</html>
